@@ -1,1 +1,17 @@
-
+[
+  {
+    "id": 1,
+    "category": "Embarrassing",
+    "question": "Have you ever worn the same underwear for more than 3 days?"
+  },
+  {
+    "id": 2,
+    "category": "Embarrassing",
+    "question": "Have you ever pretended you knew someone's name?"
+  },
+  {
+    "id": 3,
+    "category": "Work",
+    "question": "Have you ever called in sick when you weren't ill?"
+  }
+]
