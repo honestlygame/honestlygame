@@ -1,1 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
 
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Honestly?</title>
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Honestly?</h1>
+
+<input
+id="playerName"
+type="text"
+placeholder="Your Name">
+
+<select id="rounds">
+
+<option value="10">
+10 Rounds
+</option>
+
+<option value="20">
+20 Rounds
+</option>
+
+<option value="30">
+30 Rounds
+</option>
+
+</select>
+
+<button id="createBtn">
+Create Game
+</button>
+
+<hr>
+
+<input
+id="roomCode"
+type="text"
+placeholder="Game Code">
+
+<button id="joinBtn">
+Join Game
+</button>
+
+<p id="message"></p>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/socket.js"></script>
+
+<script>
+
+document
+.getElementById("createBtn")
+.addEventListener(
+"click",
+() => {
+
+socket.emit(
+"createGame",
+{
+name:
+document
+.getElementById(
+"playerName"
+).value,
+
+rounds:
+parseInt(
+document
+.getElementById(
+"rounds"
+).value
+)
+}
+);
+
+}
+);
+
+document
+.getElementById("joinBtn")
+.addEventListener(
+"click",
+() => {
+
+socket.emit(
+"joinGame",
+{
+name:
+document
+.getElementById(
+"playerName"
+).value,
+
+code:
+document
+.getElementById(
+"roomCode"
+)
+.value
+.toUpperCase()
+}
+);
+
+}
+);
+
+socket.on(
+"gameCreated",
+roomCode => {
+
+localStorage.setItem(
+"roomCode",
+roomCode
+);
+
+localStorage.setItem(
+"playerName",
+document
+.getElementById(
+"playerName"
+).value
+);
+
+localStorage.setItem(
+"isHost",
+"true"
+);
+
+window.location =
+"game.html";
+
+}
+);
+
+socket.on(
+"errorMessage",
+message => {
+
+document
+.getElementById(
+"message"
+)
+.innerText =
+message;
+
+}
+);
+
+</script>
+
+</body>
+</html>
