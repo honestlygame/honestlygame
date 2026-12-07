@@ -44,12 +44,14 @@ roomCode
 socket.on(
 "playerList",
 players => {
+console.log(
+            "PLAYERS:",
+            players
+        );
 
+  
 const list =
-document
-.getElementById(
-"players"
-);
+document.getElementById("players");
 
 list.innerHTML = "";
 
