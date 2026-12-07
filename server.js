@@ -173,59 +173,64 @@ io.on(
         */
 
         socket.on(
-            "joinGame",
-            data => {
+    "joinGame",
+    data => {
 
-                const roomCode =
-                    data.code;
-
-                const room =
-                    rooms[
-                        roomCode
-                    ];
-
-                if (!room) {
-
-                    socket.emit(
-                        "errorMessage",
-                        "Game not found"
-                    );
-
-                    return;
-                }
-
-                room.players.push({
-
-                    id:
-                        socket.id,
-
-                    name:
-                        data.name
-                });
-
-                socket.join(
-                    roomCode
-                );
-
-                console.log(
-                    `${data.name} joined ${roomCode}`
-                );
-
-                socket.emit(
-                    "joinedGame",
-                    roomCode
-                );
-
-                io.to(
-                    roomCode
-                ).emit(
-                    "playerList",
-                    getPlayers(
-                        roomCode
-                    )
-                );
-            }
+        console.log(
+            "JOIN REQUEST:",
+            data
         );
+
+        const roomCode =
+            data.code;
+
+        const room =
+            rooms[roomCode];
+
+        if (!room) {
+
+            console.log(
+                "ROOM NOT FOUND"
+            );
+
+            socket.emit(
+                "errorMessage",
+                "Game not found"
+            );
+
+            return;
+        }
+
+        room.players.push({
+
+            id: socket.id,
+            name: data.name
+
+        });
+
+        socket.join(
+            roomCode
+        );
+
+        console.log(
+            "JOIN SUCCESS"
+        );
+
+        socket.emit(
+            "joinedGame",
+            roomCode
+        );
+
+        io.to(
+            roomCode
+        ).emit(
+            "playerList",
+            getPlayers(
+                roomCode
+            )
+        );
+    }
+);
 
         /*
         START GAME
