@@ -144,3 +144,10 @@ socket.emit(
 );
 
 alert("GAME.JS LOADED")
+
+console.log("GAME.JS LOADED");
+
+socket.emit(
+    "getPlayers",
+    roomCode
+);
