@@ -130,3 +130,12 @@ question.question;
 
 }
 );
+const roomCode =
+    localStorage.getItem(
+        "roomCode"
+    );
+
+socket.emit(
+    "getPlayers",
+    roomCode
+);
