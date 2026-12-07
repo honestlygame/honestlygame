@@ -1,3 +1,6 @@
+console.log("GAME.JS LOADED");
+alert("GAME.JS LOADED");
+
 const roomCode =
 localStorage.getItem(
 "roomCode"
