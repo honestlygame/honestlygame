@@ -1,23 +1,31 @@
 const express = require("express");
 const path = require("path");
-const fs = require("fs");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.use(
+    express.static(
+        path.join(__dirname, "public")
+    )
+);
+
 app.get("/", (req, res) => {
 
-    const publicFiles = fs.readdirSync(
-        path.join(__dirname, "public")
+    res.sendFile(
+        path.join(
+            __dirname,
+            "public",
+            "index.html"
+        )
     );
-
-    res.send(`
-        <h1>Public Folder Found</h1>
-        <pre>${JSON.stringify(publicFiles, null, 2)}</pre>
-    `);
 
 });
 
 app.listen(PORT, () => {
-    console.log("Server started");
+
+    console.log(
+        `Server running on ${PORT}`
+    );
+
 });
