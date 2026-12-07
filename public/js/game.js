@@ -142,3 +142,5 @@ socket.emit(
     "getPlayers",
     roomCode
 );
+
+alert("GAME.JS LOADED")
