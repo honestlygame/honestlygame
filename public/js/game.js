@@ -45,38 +45,38 @@ roomCode
 );
 
 socket.on(
-"playerList",
-players => {
-console.log(
-            "PLAYERS:",
+    "playerList",
+    players => {
+
+        console.log(
+            "PLAYER LIST RECEIVED",
             players
         );
 
-  
-const list =
-document.getElementById("players");
+        const list =
+            document.getElementById(
+                "players"
+            );
 
-list.innerHTML = "";
+        list.innerHTML = "";
 
-players.forEach(
-player => {
+        players.forEach(
+            player => {
 
-const li =
-document.createElement(
-"li"
-);
+                const li =
+                    document.createElement(
+                        "li"
+                    );
 
-li.innerText =
-player.name;
+                li.innerText =
+                    player.name;
 
-list.appendChild(
-li
-);
-
-}
-);
-
-}
+                list.appendChild(
+                    li
+                );
+            }
+        );
+    }
 );
 
 socket.on(
