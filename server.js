@@ -44,3 +44,16 @@ socket.on(
 
     }
 );
+socket.on(
+    "joinGame",
+    data => {
+
+        // join room
+
+        socket.emit(
+            "joinedGame",
+            data.code
+        );
+
+    }
+);
