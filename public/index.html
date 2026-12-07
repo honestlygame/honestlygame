@@ -1,23 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Honestly?</title>
 
-    <link
-        rel="stylesheet"
-        href="css/style.css"
-    >
-
+    <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
 <div class="container">
@@ -31,9 +20,9 @@
     <div class="card">
 
         <input
-            id="playerName"
             type="text"
-            placeholder="Enter Your Name"
+            id="playerName"
+            placeholder="Enter your name"
             maxlength="20"
         >
 
@@ -62,8 +51,8 @@
         </div>
 
         <input
-            id="roomCode"
             type="text"
+            id="roomCode"
             placeholder="Game Code"
             maxlength="6"
         >
@@ -74,8 +63,7 @@
 
     </div>
 
-    <div id="message">
-    </div>
+    <div id="message"></div>
 
 </div>
 
@@ -84,13 +72,21 @@
 
 <script>
 
+function showMessage(text) {
+
+    document
+    .getElementById("message")
+    .innerText = text;
+
+}
+
 document
 .getElementById("createBtn")
 .addEventListener(
 "click",
 () => {
 
-    const name =
+    const playerName =
         document
         .getElementById(
             "playerName"
@@ -107,11 +103,152 @@ document
             .value
         );
 
-    if (!name) {
+    if (!playerName) {
 
+        showMessage(
+            "Please enter your name"
+        );
+
+        return;
+    }
+
+    socket.emit(
+        "createGame",
+        {
+            name:
+                playerName,
+
+            rounds:
+                rounds
+        }
+    );
+
+}
+);
+
+document
+.getElementById("joinBtn")
+.addEventListener(
+"click",
+() => {
+
+    const playerName =
         document
         .getElementById(
-            "message"
+            "playerName"
         )
+        .value
+        .trim();
+
+    const roomCode =
+        document
+        .getElementById(
+            "roomCode"
+        )
+        .value
+        .trim()
+        .toUpperCase();
+
+    if (!playerName) {
+
+        showMessage(
+            "Please enter your name"
+        );
+
+        return;
+    }
+
+    if (!roomCode) {
+
+        showMessage(
+            "Please enter a game code"
+        );
+
+        return;
+    }
+
+    socket.emit(
+        "joinGame",
+        {
+            name:
+                playerName,
+
+            code:
+                roomCode
+        }
+    );
+
+}
+);
+
+socket.on(
+    "gameCreated",
+    roomCode => {
+
+        localStorage.setItem(
+            "roomCode",
+            roomCode
+        );
+
+        localStorage.setItem(
+            "playerName",
+            document
+            .getElementById(
+                "playerName"
+            )
+            .value
+        );
+
+        localStorage.setItem(
+            "isHost",
+            "true"
+        );
+
+        window.location.href =
+            "game.html";
+    }
+);
+
+socket.on(
+    "joinedGame",
+    roomCode => {
+
+        localStorage.setItem(
+            "roomCode",
+            roomCode
+        );
+
+        localStorage.setItem(
+            "playerName",
+            document
+            .getElementById(
+                "playerName"
+            )
+            .value
+        );
+
+        localStorage.setItem(
+            "isHost",
+            "false"
+        );
+
+        window.location.href =
+            "game.html";
+    }
+);
+
+socket.on(
+    "errorMessage",
+    message => {
+
+        showMessage(message);
+
+    }
+);
+
+</script>
+
+</body>
+</html>
         .innerText =
         "
