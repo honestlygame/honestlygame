@@ -96,6 +96,34 @@ io.on(
     "connection",
     socket => {
 
+
+        socket.on(
+    "getPlayers",
+    roomCode => {
+
+        const room =
+            rooms[roomCode];
+
+        if (!room) {
+
+            console.log(
+                "Room not found:",
+                roomCode
+            );
+
+            return;
+        }
+
+        socket.emit(
+            "playerList",
+            getPlayers(
+                roomCode
+            )
+        );
+    }
+);
+
+        
         console.log(
             "Connected:",
             socket.id
