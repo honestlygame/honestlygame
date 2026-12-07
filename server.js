@@ -269,6 +269,26 @@ io.on(
                 );
             }
         );
+        socket.on(
+    "getPlayers",
+    roomCode => {
+
+        const room =
+            rooms[roomCode];
+
+        if (!room)
+            return;
+
+        socket.emit(
+            "playerList",
+            getPlayers(
+                roomCode
+            )
+        );
+    }
+);
+
+        
 
         /*
         DISCONNECT
