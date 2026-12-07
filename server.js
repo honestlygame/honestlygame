@@ -105,12 +105,6 @@ io.on(
             rooms[roomCode];
 
         if (!room) {
-
-            console.log(
-                "Room not found:",
-                roomCode
-            );
-
             return;
         }
 
