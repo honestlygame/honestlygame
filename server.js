@@ -31,3 +31,16 @@ server.listen(PORT, () => {
     );
 
 });
+socket.on(
+    "createGame",
+    data => {
+
+        // create room
+
+        socket.emit(
+            "gameCreated",
+            roomCode
+        );
+
+    }
+);
