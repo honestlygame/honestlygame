@@ -1,15 +1,10 @@
 const socket = io();
 
-socket.on(
-    "message",
-    message => {
+socket.on("connect", () => {
 
-        console.log(
-            message
-        );
+    console.log(
+        "Connected:",
+        socket.id
+    );
 
-        alert(
-            message
-        );
-    }
-);
+});
