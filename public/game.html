@@ -1,1 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Honestly? Lobby</title>
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Honestly?</h1>
+
+<div id="roomBox">
+
+Room:
+
+<span id="roomId"></span>
+
+</div>
+
+<h2>Players</h2>
+
+<ul id="players">
+</ul>
+
+<button
+id="startBtn"
+style="display:none;">
+START GAME
+</button>
+
+<div id="status">
+Waiting...
+</div>
+
+<div
+id="questionBox"
+style="display:none;">
+
+<h2>
+Question
+</h2>
+
+<p
+id="questionText">
+</p>
+
+</div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/socket.js"></script>
+<script src="js/game.js"></script>
+
+</body>
+
+</html>
