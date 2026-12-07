@@ -11,24 +11,9 @@ app.get("/test", (req, res) => {
 
 app.get("/", (req, res) => {
 
-    const file =
-        path.join(
-            __dirname,
-            "public",
-            "index.html"
-        );
-
-    if (fs.existsSync(file)) {
-
-        res.sendFile(file);
-
-    } else {
-
-        res.send(
-            "index.html NOT FOUND at: " +
-            file
-        );
-    }
+    res.send(
+        __dirname
+    );
 
 });
 
