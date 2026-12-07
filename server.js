@@ -22,10 +22,6 @@ io.on("connection", socket => {
         socket.id
     );
 
-    socket.emit(
-        "message",
-        "Socket Connected"
-    );
 });
 
 server.listen(PORT, () => {
