@@ -1,9 +1,117 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Honestly?</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
 </head>
+
 <body>
-    <h1>Honestly? Loading...</h1>
-</body>
-</html>
+
+<div class="container">
+
+    <h1>Honestly?</h1>
+
+    <p class="subtitle">
+        The brutally honest party game
+    </p>
+
+    <div class="card">
+
+        <input
+            id="playerName"
+            type="text"
+            placeholder="Enter Your Name"
+            maxlength="20"
+        >
+
+        <select id="rounds">
+
+            <option value="10">
+                10 Rounds
+            </option>
+
+            <option value="20">
+                20 Rounds
+            </option>
+
+            <option value="30">
+                30 Rounds
+            </option>
+
+        </select>
+
+        <button id="createBtn">
+            CREATE GAME
+        </button>
+
+        <div class="divider">
+            OR
+        </div>
+
+        <input
+            id="roomCode"
+            type="text"
+            placeholder="Game Code"
+            maxlength="6"
+        >
+
+        <button id="joinBtn">
+            JOIN GAME
+        </button>
+
+    </div>
+
+    <div id="message">
+    </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/socket.js"></script>
+
+<script>
+
+document
+.getElementById("createBtn")
+.addEventListener(
+"click",
+() => {
+
+    const name =
+        document
+        .getElementById(
+            "playerName"
+        )
+        .value
+        .trim();
+
+    const rounds =
+        parseInt(
+            document
+            .getElementById(
+                "rounds"
+            )
+            .value
+        );
+
+    if (!name) {
+
+        document
+        .getElementById(
+            "message"
+        )
+        .innerText =
+        "
