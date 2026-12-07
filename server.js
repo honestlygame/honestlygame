@@ -1,7 +1,12 @@
 const express = require("express");
+const http = require("http");
 const path = require("path");
+const { Server } = require("socket.io");
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
 const PORT = process.env.PORT || 3000;
 
 app.use(
@@ -10,19 +15,20 @@ app.use(
     )
 );
 
-app.get("/", (req, res) => {
+io.on("connection", socket => {
 
-    res.sendFile(
-        path.join(
-            __dirname,
-            "public",
-            "index.html"
-        )
+    console.log(
+        "Connected:",
+        socket.id
     );
 
+    socket.emit(
+        "message",
+        "Socket Connected"
+    );
 });
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
 
     console.log(
         `Server running on ${PORT}`
