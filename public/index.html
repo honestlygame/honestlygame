@@ -213,6 +213,11 @@ socket.on(
     "joinedGame",
     roomCode => {
 
+        console.log(
+            "JOINED GAME EVENT RECEIVED",
+            roomCode
+        );
+
         localStorage.setItem(
             "roomCode",
             roomCode
