@@ -82,3 +82,45 @@ font-size:24px;
 
 line-height:1.4;
 }
+
+#roomBox {
+
+    background: #ffffff;
+
+    border: 3px solid #ff2222;
+
+    border-radius: 16px;
+
+    padding: 20px;
+
+    margin-bottom: 25px;
+}
+
+.room-label {
+
+    font-size: 14px;
+
+    color: #666;
+
+    letter-spacing: 2px;
+}
+
+.room-code {
+
+    font-size: 42px;
+
+    font-weight: bold;
+
+    color: #ff2222;
+
+    letter-spacing: 6px;
+
+    margin: 10px 0;
+}
+
+.room-help {
+
+    font-size: 14px;
+
+    color: #888;
+}
