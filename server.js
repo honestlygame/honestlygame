@@ -97,7 +97,7 @@ io.on(
     socket => {
 
 
-        socket.on(
+       socket.on(
     "getPlayers",
     roomCode => {
 
@@ -105,6 +105,12 @@ io.on(
             rooms[roomCode];
 
         if (!room) {
+
+            socket.emit(
+                "errorMessage",
+                "Room not found"
+            );
+
             return;
         }
 
