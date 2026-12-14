@@ -191,29 +191,22 @@ io.on(
         );
 
         /*
-        JOIN GAME
-        */
+JOIN GAME
+*/
 
-        socket.on(
+socket.on(
     "joinGame",
     data => {
 
-        console.log(
-            "JOIN REQUEST:",
-            data
-        );
-
         const roomCode =
-            data.code;
+            data.code
+                .trim()
+                .toUpperCase();
 
         const room =
             rooms[roomCode];
 
         if (!room) {
-
-            console.log(
-                "ROOM NOT FOUND"
-            );
 
             socket.emit(
                 "errorMessage",
@@ -223,10 +216,74 @@ io.on(
             return;
         }
 
+        /*
+        VALIDATE NAME
+        */
+
+        const playerName =
+            data.name.trim();
+
+        if (
+            playerName.length === 0
+        ) {
+
+            socket.emit(
+                "errorMessage",
+                "Please enter a name"
+            );
+
+            return;
+        }
+
+        if (
+            playerName.length > 20
+        ) {
+
+            socket.emit(
+                "errorMessage",
+                "Name must be 20 characters or fewer"
+            );
+
+            return;
+        }
+
+        /*
+        CHECK FOR DUPLICATE NAME
+        */
+
+        const existingPlayer =
+            room.players.find(
+                player =>
+                    player.name
+                        .trim()
+                        .toLowerCase() ===
+                    playerName
+                        .toLowerCase()
+            );
+
+        if (
+            existingPlayer
+        ) {
+
+            socket.emit(
+                "errorMessage",
+                "That name is already being used. Please choose another."
+            );
+
+            return;
+        }
+
+        /*
+        ADD PLAYER
+        */
+
         room.players.push({
 
-            id: socket.id,
-            name: data.name
+            id:
+                socket.id,
+
+            name:
+                playerName
 
         });
 
@@ -235,7 +292,7 @@ io.on(
         );
 
         console.log(
-            "JOIN SUCCESS"
+            `${playerName} joined ${roomCode}`
         );
 
         socket.emit(
