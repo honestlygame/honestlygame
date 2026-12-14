@@ -123,72 +123,131 @@ io.on(
             socket.id
         );
 
+       /*
+CREATE GAME
+*/
+
+socket.on(
+    "createGame",
+    data => {
+
+        const playerName =
+            data.name.trim();
+
         /*
-        CREATE GAME
+        VALIDATE NAME
         */
 
-        socket.on(
-            "createGame",
-            data => {
+        if (
+            playerName.length === 0
+        ) {
 
-                let roomCode;
+            socket.emit(
+                "errorMessage",
+                "Please enter a name"
+            );
 
-                do {
+            return;
+        }
 
-                    roomCode =
-                        generateRoomCode();
+        if (
+            playerName.length > 20
+        ) {
 
-                }
-                while (
-                    rooms[roomCode]
-                );
+            socket.emit(
+                "errorMessage",
+                "Name must be 20 characters or fewer"
+            );
 
-                rooms[roomCode] = {
+            return;
+        }
 
-                    code:
-                        roomCode,
+        /*
+        VALIDATE ROUNDS
+        */
 
-                    hostId:
+        const rounds =
+            parseInt(
+                data.rounds
+            );
+
+        if (
+            ![10, 20, 30]
+            .includes(rounds)
+        ) {
+
+            socket.emit(
+                "errorMessage",
+                "Invalid round count"
+            );
+
+            return;
+        }
+
+        /*
+        CREATE ROOM
+        */
+
+        let roomCode;
+
+        do {
+
+            roomCode =
+                generateRoomCode();
+
+        }
+        while (
+            rooms[roomCode]
+        );
+
+        rooms[roomCode] = {
+
+            code:
+                roomCode,
+
+            hostId:
+                socket.id,
+
+            rounds,
+
+            players: [
+                {
+                    id:
                         socket.id,
 
-                    rounds:
-                        data.rounds,
+                    name:
+                        playerName
+                }
+            ]
+        };
 
-                    players: [
-                        {
-                            id:
-                                socket.id,
-
-                            name:
-                                data.name
-                        }
-                    ]
-                };
-
-                socket.join(
-                    roomCode
-                );
-
-                console.log(
-                    "Created:",
-                    roomCode
-                );
-
-                socket.emit(
-                    "gameCreated",
-                    roomCode
-                );
-
-                io.to(
-                    roomCode
-                ).emit(
-                    "playerList",
-                    getPlayers(
-                        roomCode
-                    )
-                );
-            }
+        socket.join(
+            roomCode
         );
+
+        console.log(
+            `Created room ${roomCode}`
+        );
+
+        console.log(
+            `Host: ${playerName}`
+        );
+
+        socket.emit(
+            "gameCreated",
+            roomCode
+        );
+
+        io.to(
+            roomCode
+        ).emit(
+            "playerList",
+            getPlayers(
+                roomCode
+            )
+        );
+    }
+);
 
         /*
 JOIN GAME
