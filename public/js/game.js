@@ -10,6 +10,52 @@ const isHost =
         "isHost"
     ) === "true";
 
+const playerName = localStorage.getItem("playerName");
+
+/*
+========================================
+REJOIN GAME AFTER PAGE REDIRECT
+========================================
+*/
+
+socket.on("connect", () => {
+
+    console.log("Connected:", socket.id);
+
+    socket.emit("rejoinGame", {
+        roomCode: roomCode,
+        playerName: playerName
+    });
+
+});
+
+socket.on("rejoinSuccess", data => {
+
+    console.log("Rejoined game:", data.roomCode);
+
+    if (data.isHost) {
+
+        document.getElementById("startBtn")
+            .style.display = "block";
+
+    } else {
+
+        document.getElementById("startBtn")
+            .style.display = "none";
+    }
+
+});
+
+socket.on("errorMessage", message => {
+
+    document.getElementById("status")
+        .textContent = message;
+
+    console.error(message);
+
+});
+
+
 document.getElementById(
     "roomId"
 ).innerText = roomCode;
