@@ -67,19 +67,14 @@ if (isHost) {
     ).style.display = "block";
 }
 
-document.getElementById(
-    "startBtn"
-).addEventListener(
-    "click",
-    () => {
+document.getElementById("startBtn")
+    .addEventListener("click", () => {
 
-        socket.emit(
-            "startGame",
-            roomCode
-        );
+        console.log("START GAME CLICKED");
 
-    }
-);
+        socket.emit("startGame", roomCode);
+
+    });
 
 socket.on(
     "playerList",
