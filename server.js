@@ -432,6 +432,107 @@ socket.on(
     }
 );
 
+        /*
+========================================
+SERVER CONTROLLED ROULETTE
+========================================
+*/
+
+function runInquisitorRoulette(roomCode) {
+
+    const room = rooms[roomCode];
+
+    if (!room) return;
+
+    const players = room.players;
+
+    if (players.length < 3) return;
+
+    // Choose the eventual inquisitor.
+    const winner = players[
+        Math.floor(Math.random() * players.length)
+    ];
+
+    let currentPlayer = null;
+
+    // Flash durations increase gradually.
+    const timings = [
+        130, 140, 150, 160, 180,
+        200, 220, 250, 280, 320,
+        360, 420, 480, 560, 650,
+        750, 900, 1100, 1400
+    ];
+
+    let position = 0;
+
+    // Block repeated starts.
+    room.selectingInquisitor = true;
+
+    io.to(roomCode).emit("rouletteStart");
+
+    function nextFlash() {
+
+        if (position >= timings.length) {
+
+            io.to(roomCode).emit(
+                "inquisitorSelected",
+                {
+                    id: winner.id,
+                    name: winner.name
+                }
+            );
+
+            room.inquisitorId = winner.id;
+
+            room.selectingInquisitor = false;
+
+            // Keep the result visible briefly.
+            setTimeout(() => {
+
+                io.to(roomCode).emit(
+                    "rouletteFinished"
+                );
+
+            }, 3000);
+
+            return;
+        }
+
+        let selected;
+
+        if (position === timings.length - 1) {
+
+            selected = winner;
+
+        } else {
+
+            const candidates = players.filter(
+                p => p.id !== currentPlayer?.id
+            );
+
+            selected = candidates[
+                Math.floor(Math.random() * candidates.length)
+            ];
+        }
+
+        currentPlayer = selected;
+
+        const duration = timings[position];
+
+        // Flash only one phone.
+        io.to(selected.id).emit(
+            "flashRed",
+            Math.max(100, duration - 40)
+        );
+
+        position++;
+
+        setTimeout(nextFlash, duration);
+    }
+
+    nextFlash();
+}
+
         
 
         /*
