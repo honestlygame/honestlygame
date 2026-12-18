@@ -380,39 +380,88 @@ socket.on(
         START GAME
         */
 
-        socket.on(
-            "startGame",
-            roomCode => {
+       /*
+==================================================
+START GAME
+==================================================
+*/
 
-                const room =
-                    rooms[
-                        roomCode
-                    ];
+socket.on("startGame", roomCode => {
 
-                if (!room) {
-                    return;
-                }
+    // Find the game room
+    const room = rooms[roomCode];
 
-                if (
-                    room.hostId !==
-                    socket.id
-                ) {
+    // Check room exists
+    if (!room) {
 
-                    socket.emit(
-                        "errorMessage",
-                        "Only host can start the game"
-                    );
-
-                    return;
-                }
-
-                io.to(
-                    roomCode
-                ).emit(
-                    "gameStarted"
-                );
-            }
+        socket.emit(
+            "errorMessage",
+            "Game room not found."
         );
+
+        return;
+    }
+
+    // Only the host can start the game
+    if (room.hostId !== socket.id) {
+
+        socket.emit(
+            "errorMessage",
+            "Only the host can start the game."
+        );
+
+        return;
+    }
+
+    // Require at least 3 players
+    if (room.players.length < 3) {
+
+        socket.emit(
+            "errorMessage",
+            "At least 3 players are required to start."
+        );
+
+        return;
+    }
+
+    // Prevent the game from being started twice
+    if (room.gameStarted || room.selectingInquisitor) {
+
+        socket.emit(
+            "errorMessage",
+            "The game has already started."
+        );
+
+        return;
+    }
+
+    // Mark game as started
+    room.gameStarted = true;
+
+    // Set round number
+    room.currentRound = 1;
+
+    console.log(
+        `Game started in room ${roomCode}`
+    );
+
+    console.log(
+        `Players: ${room.players.length}`
+    );
+
+    // Notify everyone that the game is starting
+    io.to(roomCode).emit(
+        "gameStarted",
+        {
+            round: room.currentRound,
+            totalRounds: room.rounds
+        }
+    );
+
+    // Start the red-flash Inquisitor roulette
+    runInquisitorRoulette(roomCode);
+
+});
         socket.on(
     "getPlayers",
     roomCode => {
