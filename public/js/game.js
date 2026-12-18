@@ -74,3 +74,77 @@ socket.emit(
     "getPlayers",
     roomCode
 );
+
+
+/*
+========================================
+INQUISITOR ROULETTE
+========================================
+*/
+
+const rouletteScreen =
+    document.getElementById("rouletteScreen");
+
+const rouletteMessage =
+    document.getElementById("rouletteMessage");
+
+let flashTimeout;
+
+socket.on("rouletteStart", () => {
+
+    clearTimeout(flashTimeout);
+
+    rouletteScreen.className = "active";
+
+    rouletteMessage.textContent =
+        "Watch your screen...";
+});
+
+socket.on("flashRed", duration => {
+
+    clearTimeout(flashTimeout);
+
+    rouletteScreen.classList.add("red-flash");
+
+    rouletteMessage.textContent = "";
+
+    if (navigator.vibrate) {
+        navigator.vibrate(80);
+    }
+
+    flashTimeout = setTimeout(() => {
+
+        rouletteScreen.classList.remove("red-flash");
+
+    }, duration);
+});
+
+socket.on("inquisitorSelected", data => {
+
+    clearTimeout(flashTimeout);
+
+    rouletteScreen.classList.remove("red-flash");
+
+    if (data.id === socket.id) {
+
+        rouletteScreen.classList.add("inquisitor");
+
+        rouletteMessage.textContent =
+            "YOU ARE THE INQUISITOR!";
+
+        if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 300]);
+        }
+
+    } else {
+
+        rouletteMessage.textContent =
+            data.name + " IS THE INQUISITOR!";
+    }
+});
+
+socket.on("rouletteFinished", () => {
+
+    rouletteScreen.className = "";
+
+});
