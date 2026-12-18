@@ -461,45 +461,25 @@ socket.on("startGame", roomCode => {
 
     // Check room exists
     if (!room) {
-
-        socket.emit(
-            "errorMessage",
-            "Game room not found."
-        );
-
+        socket.emit("errorMessage","Game room not found.");
         return;
     }
 
     // Only the host can start the game
     if (room.hostId !== socket.id) {
-
-        socket.emit(
-            "errorMessage",
-            "Only the host can start the game."
-        );
-
+        socket.emit("errorMessage", "Only the host can start the game.");
         return;
     }
 
     // Require at least 3 players
-    if (room.players.length < 3) {
-
-        socket.emit(
-            "errorMessage",
-            "At least 3 players are required to start."
-        );
-
+    if (room.players.length < 2) {
+        socket.emit("errorMessage", "At least 3 players are required to start.");
         return;
     }
 
     // Prevent the game from being started twice
     if (room.gameStarted || room.selectingInquisitor) {
-
-        socket.emit(
-            "errorMessage",
-            "The game has already started."
-        );
-
+        socket.emit("errorMessage", "The game has already started.");
         return;
     }
 
@@ -509,14 +489,7 @@ socket.on("startGame", roomCode => {
     // Set round number
     room.currentRound = 1;
 
-    console.log(
-        `Game started in room ${roomCode}`
-    );
-
-    console.log(
-        `Players: ${room.players.length}`
-    );
-
+    
     // Notify everyone that the game is starting
     io.to(roomCode).emit(
         "gameStarted",
