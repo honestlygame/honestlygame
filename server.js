@@ -96,6 +96,74 @@ io.on(
     "connection",
     socket => {
 
+        /*
+========================================
+RECONNECT PLAYER TO ROOM
+========================================
+*/
+
+socket.on("rejoinGame", data => {
+
+    const roomCode = String(data.roomCode || "")
+        .trim()
+        .toUpperCase();
+
+    const playerName = String(data.playerName || "")
+        .trim();
+
+    const room = rooms[roomCode];
+
+    if (!room) {
+        socket.emit(
+            "errorMessage",
+            "Game room not found."
+        );
+        return;
+    }
+
+    const player = room.players.find(
+        p => p.name.toLowerCase() === playerName.toLowerCase()
+    );
+
+    if (!player) {
+        socket.emit(
+            "errorMessage",
+            "Player not found in this game."
+        );
+        return;
+    }
+
+    const oldSocketId = player.id;
+
+    // Update the player's socket connection
+    player.id = socket.id;
+
+    // Restore host privileges if this was the host
+    if (room.hostId === oldSocketId) {
+        room.hostId = socket.id;
+    }
+
+    // Add the new connection to the game room
+    socket.join(roomCode);
+
+    // Confirm successful reconnection
+    socket.emit("rejoinSuccess", {
+        roomCode: roomCode,
+        isHost: room.hostId === socket.id
+    });
+
+    // Update everyone's player list
+    io.to(roomCode).emit(
+        "playerList",
+        getPlayers(roomCode)
+    );
+
+    console.log(
+        `${playerName} rejoined room ${roomCode}`
+    );
+
+});
+
 
        socket.on(
     "getPlayers",
