@@ -96,9 +96,9 @@ io.on(
     "connection",
     socket => {
 
-        /*
+     /*
 ========================================
-RECONNECT PLAYER TO ROOM
+PLAYER REJOINS GAME
 ========================================
 */
 
@@ -114,57 +114,61 @@ socket.on("rejoinGame", data => {
     const room = rooms[roomCode];
 
     if (!room) {
+
         socket.emit(
             "errorMessage",
-            "Game room not found."
+            "Game room no longer exists."
         );
+
         return;
     }
 
     const player = room.players.find(
-        p => p.name.toLowerCase() === playerName.toLowerCase()
+        p => p.name.toLowerCase() ===
+             playerName.toLowerCase()
     );
 
     if (!player) {
+
         socket.emit(
             "errorMessage",
-            "Player not found in this game."
+            "Player not found in this room."
         );
+
         return;
     }
 
-    const oldSocketId = player.id;
+    // Remember previous connection
+    const previousId = player.id;
 
-    // Update the player's socket connection
+    // Update player connection
     player.id = socket.id;
+    player.connected = true;
 
-    // Restore host privileges if this was the host
-    if (room.hostId === oldSocketId) {
+    // Restore host status
+    if (room.hostId === previousId) {
         room.hostId = socket.id;
     }
 
-    // Add the new connection to the game room
+    // Rejoin Socket.IO room
     socket.join(roomCode);
 
-    // Confirm successful reconnection
     socket.emit("rejoinSuccess", {
-        roomCode: roomCode,
+        roomCode,
         isHost: room.hostId === socket.id
     });
 
-    // Update everyone's player list
+    // Update everyone
     io.to(roomCode).emit(
         "playerList",
         getPlayers(roomCode)
     );
 
     console.log(
-        `${playerName} rejoined room ${roomCode}`
+        `${playerName} reconnected to ${roomCode}`
     );
 
 });
-
-
        socket.on(
     "getPlayers",
     roomCode => {
@@ -276,24 +280,25 @@ socket.on(
 
         rooms[roomCode] = {
 
-            code:
-                roomCode,
+    code: roomCode,
 
-            hostId:
-                socket.id,
+    hostId: socket.id,
 
-            rounds,
+    rounds: rounds,
 
-            players: [
-                {
-                    id:
-                        socket.id,
+    gameStarted: false,
 
-                    name:
-                        playerName
-                }
-            ]
-        };
+    currentRound: 0,
+
+    players: [
+        {
+            id: socket.id,
+            name: playerName,
+            connected: true
+        }
+    ]
+
+};
 
         socket.join(
             roomCode
@@ -338,6 +343,15 @@ socket.on(
 
         const room =
             rooms[roomCode];
+        if (room.gameStarted === true) {
+
+    socket.emit(
+        "errorMessage",
+        "This game has already started."
+    );
+
+    return;
+}
 
         if (!room) {
 
@@ -629,59 +643,42 @@ function runInquisitorRoulette(roomCode) {
         DISCONNECT
         */
 
-        socket.on(
-            "disconnect",
-            () => {
+        /*
+========================================
+PLAYER DISCONNECT
+========================================
+*/
 
-                Object.keys(
-                    rooms
-                ).forEach(
-                    roomCode => {
+socket.on("disconnect", () => {
 
-                        const room =
-                            rooms[
-                                roomCode
-                            ];
+    console.log("Disconnected:", socket.id);
 
-                        room.players =
-                            room.players.filter(
-                                player =>
-                                    player.id !==
-                                    socket.id
-                            );
+    Object.keys(rooms).forEach(roomCode => {
 
-                        if (
-                            room.players.length === 0
-                        ) {
+        const room = rooms[roomCode];
 
-                            delete rooms[
-                                roomCode
-                            ];
-
-                            console.log(
-                                `Deleted room ${roomCode}`
-                            );
-                        }
-                        else {
-
-                            io.to(
-                                roomCode
-                            ).emit(
-                                "playerList",
-                                getPlayers(
-                                    roomCode
-                                )
-                            );
-                        }
-                    }
-                );
-
-                console.log(
-                    "Disconnected:",
-                    socket.id
-                );
-            }
+        const player = room.players.find(
+            p => p.id === socket.id
         );
+
+        if (!player) return;
+
+        // Mark player as temporarily disconnected.
+        // Do not remove the player or delete the room.
+
+        player.connected = false;
+
+        console.log(
+            `${player.name} temporarily disconnected`
+        );
+
+    });
+
+});
+
+
+
+        
 
     }
 );
